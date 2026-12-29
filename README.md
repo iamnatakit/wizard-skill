@@ -7,6 +7,32 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## เริ่มต้นใช้งาน (Setup)
+
+ต้องมี PHP 8.2+, Composer, Node.js 18+ และใช้ SQLite เป็นฐานข้อมูลเริ่มต้น (ไม่มีการ commit ไฟล์ `database/database.sqlite` ขึ้น repo — สร้างโครงสร้างใหม่จาก migrations ได้)
+
+```bash
+git clone https://github.com/iamnatakit/wizard-skill.git
+cd wizard-skill
+
+composer install
+cp .env.example .env            # Windows: copy .env.example .env
+php artisan key:generate
+
+touch database/database.sqlite  # Windows: type nul > database\database.sqlite
+php artisan migrate
+php artisan storage:link
+
+npm install
+npm run build
+
+php artisan serve
+```
+
+- เปิดเว็บที่ http://127.0.0.1:8000
+- สร้างผู้ดูแลระบบครั้งแรกที่ http://127.0.0.1:8000/admin/setup (เปิดได้เฉพาะจากเครื่อง localhost และเมื่อยังไม่มี admin)
+- รันเทสต์: `php artisan test`
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

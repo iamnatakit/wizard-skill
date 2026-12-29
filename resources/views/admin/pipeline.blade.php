@@ -1,0 +1,6 @@
+@extends('layouts.backoffice')
+@section('title','Sales pipeline')
+@section('content')
+<div class="page-heading"><div><span class="overline">OPPORTUNITY BOARD</span><h1>Sales pipeline</h1><p>ดูความคืบหน้าแต่ละขั้นตอน เปิด Lead เพื่อเปลี่ยนสถานะหรือบันทึกการติดตาม</p></div><a href="{{ route('admin.leads.create') }}" class="button primary">＋ เพิ่ม Lead</a></div>
+<div class="pipeline">@foreach(\App\Models\Lead::STAGES as $key=>$label)<section class="pipeline-column"><div class="pipeline-heading"><h3>{{ $label }}</h3><span class="badge gold">{{ $counts->get($key)?->total ?? 0 }}</span></div><p class="muted mb">฿{{ number_format($counts->get($key)?->amount ?? 0,0) }}</p>@forelse($columns[$key] as $lead)<a href="{{ route('admin.leads.show',$lead) }}" class="pipeline-card"><strong>{{ $lead->name }}</strong><small>{{ $lead->company ?? $lead->email ?? $lead->phone }}</small><div class="amount">฿{{ number_format($lead->value,0) }}</div><small>{{ $lead->owner?->name ?? 'ยังไม่มอบหมาย' }} · {{ $lead->source }}</small>@if($lead->priority==='high')<span class="badge red mt">ความสำคัญสูง</span>@endif</a>@empty<p class="muted">ยังไม่มีรายการ</p>@endforelse @if(($counts->get($key)?->total ?? 0)>40)<a class="button small wide" href="{{ route('admin.leads.index',['stage'=>$key]) }}">ดูทั้งหมด →</a>@endif</section>@endforeach</div>
+@endsection

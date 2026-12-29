@@ -1,0 +1,11 @@
+@extends('layouts.backoffice')
+@section('title',$lead->exists?'แก้ไข Lead':'เพิ่ม Lead')
+@section('content')
+<div class="page-heading"><div><span class="overline">LEAD DETAILS</span><h1>{{ $lead->exists?'แก้ไข '.$lead->name:'เพิ่ม Lead ใหม่' }}</h1></div><a class="button" href="{{ $lead->exists?route('admin.leads.show',$lead):route('admin.leads.index') }}">← กลับ</a></div>
+<section class="panel"><form method="post" action="{{ $lead->exists?route('admin.leads.update',$lead):route('admin.leads.store') }}" class="panel-body stack">@csrf @if($lead->exists)@method('patch')@endif
+<div class="form-grid">@foreach(['name'=>'ชื่อ–นามสกุล *','email'=>'อีเมล','phone'=>'โทรศัพท์','line_id'=>'LINE ID','company'=>'บริษัท / ธุรกิจ','source'=>'แหล่งที่มา *','interest'=>'ความสนใจ','tags'=>'แท็ก (คั่นด้วยเครื่องหมาย ,)'] as $field=>$label)<label>{{ $label }}<input type="{{ $field==='email'?'email':'text' }}" name="{{ $field }}" value="{{ old($field,$lead->$field) }}" @required(in_array($field,['name','source'])) maxlength="{{ $field==='phone'?40:($field==='source'||$field==='line_id'?100:255) }}"></label>@endforeach
+<label>สถานะ<select name="stage">@foreach(\App\Models\Lead::STAGES as $key=>$label)<option value="{{ $key }}" @selected(old('stage',$lead->stage)===$key)>{{ $label }}</option>@endforeach</select></label><label>ความสำคัญ<select name="priority">@foreach(\App\Models\Lead::PRIORITIES as $key=>$label)<option value="{{ $key }}" @selected(old('priority',$lead->priority)===$key)>{{ $label }}</option>@endforeach</select></label><label>มูลค่าโอกาสขาย (บาท)<input type="number" min="0" max="9999999999" step=".01" name="value" value="{{ old('value',$lead->value) }}" required></label>
+@if(auth()->user()->isAdmin())<label>ผู้รับผิดชอบ<select name="owner_id"><option value="">ยังไม่มอบหมาย</option>@foreach($staff as $person)<option value="{{ $person->id }}" @selected(old('owner_id',$lead->owner_id)==$person->id)>{{ $person->name }}</option>@endforeach</select></label>@endif
+<label class="full">ข้อมูลเพิ่มเติม<textarea name="notes" maxlength="10000">{{ old('notes',$lead->notes) }}</textarea></label><label class="full">เหตุผลที่ไม่สำเร็จ (กรณี Lost)<textarea name="lost_reason" maxlength="2000">{{ old('lost_reason',$lead->lost_reason) }}</textarea></label></div><div><button class="button primary">บันทึก Lead</button></div>
+</form></section>
+@endsection

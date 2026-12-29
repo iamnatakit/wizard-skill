@@ -1,0 +1,6 @@
+@extends('layouts.auth')
+@section('title','สินค้าทั้งหมด')
+@section('content')
+<p class="muted mb">เลือกแพ็กเกจเข้าถึงคลัง Wizard Skill เต็มชุดตามราคาและอายุ Token ที่ต้องการ</p>
+@forelse($products as $product)<section class="shop-product mb"><span class="badge gold">{{ $product->sku }}</span><h2 class="mt">{{ $product->name }}</h2><p class="muted mt preline">{{ $product->description }}</p><div class="shop-price">฿{{ number_format($product->sale_price_satang/100,2) }}</div>@if($product->discount_satang)<p class="text-green">ลด {{ $product->discount_type==='percent'?number_format($product->discount_value/100,2).'%':'฿'.number_format($product->discount_satang/100,2) }} · <s>฿{{ number_format($product->price_satang/100,2) }}</s></p>@elseif($product->compare_price_satang)<p class="muted"><s>฿{{ number_format($product->compare_price_satang/100,2) }}</s></p>@endif<p class="muted">Token {{ $product->token_days?$product->token_days.' วัน':'ไม่หมดอายุ' }} · ปลดล็อก {{ $product->token_max_uses??'ไม่จำกัด' }} ครั้ง</p><a class="button gold wide mt" href="{{ route('shop.cart',['product'=>$product->id]) }}">ดูตะกร้า / สั่งซื้อ →</a></section>@empty<div class="empty">ยังไม่มีสินค้าเปิดขาย</div>@endforelse
+@endsection

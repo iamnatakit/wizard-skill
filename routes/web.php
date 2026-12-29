@@ -1,0 +1,88 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SkillController;
+use App\Http\Controllers\MemberController;
+
+Route::post('/chat', [\App\Http\Controllers\SalesChatController::class,'store'])->middleware('throttle:10,1')->name('chat.store');
+Route::delete('/chat', [\App\Http\Controllers\SalesChatController::class,'reset'])->middleware('throttle:10,1')->name('chat.reset');
+
+Route::get('/contact',[\App\Http\Controllers\ContactController::class,'show'])->name('contact');
+Route::post('/contact',[\App\Http\Controllers\ContactController::class,'store'])->middleware('throttle:5,1')->name('contact.store');
+
+Route::get('/cart',[\App\Http\Controllers\ShopController::class,'cart'])->name('shop.cart');
+Route::get('/shop', [\App\Http\Controllers\ShopController::class,'catalog'])->name('shop.catalog');
+Route::get('/', [SkillController::class, 'index'])->name('home');
+Route::get('/skills/results', [SkillController::class, 'results'])->name('skills.results');
+Route::get('/skill/{id}', [SkillController::class, 'show'])->where('id', '[a-zA-Z0-9_-]+')->name('skills.show');
+Route::post('/member/unlock', [MemberController::class, 'unlock'])->middleware('throttle:10,1');
+Route::get('/member/skill/{id}', [MemberController::class, 'skill'])->where('id', '[a-zA-Z0-9_-]+');
+
+Route::get('/member/download/{type}/{key?}', [MemberController::class, 'download'])->where('type', 'pack|category|ebook')->where('key', '[a-zA-Z0-9_-]+')->middleware('throttle:60,1')->name('member.download');
+
+Route::get('/admin/setup', [\App\Http\Controllers\AuthController::class, 'setup'])->name('admin.setup');
+Route::post('/admin/setup', [\App\Http\Controllers\AuthController::class, 'storeSetup'])->middleware('throttle:5,1');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [\App\Http\Controllers\AuthController::class, 'login'])->name('login');
+    Route::post('/login', [\App\Http\Controllers\AuthController::class, 'authenticate'])->middleware('throttle:20,1');
+    Route::get('/register', [\App\Http\Controllers\AuthController::class, 'register'])->name('register');
+    Route::post('/register', [\App\Http\Controllers\AuthController::class, 'storeRegistration'])->middleware('throttle:5,1');
+});
+Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::middleware(['auth', 'auth.session'])->group(function () {
+    Route::get('/checkout', [\App\Http\Controllers\ShopController::class,'checkout'])->name('shop.checkout');
+    Route::post('/checkout', [\App\Http\Controllers\ShopController::class,'store'])->middleware('throttle:10,1')->name('shop.store');
+    Route::get('/orders', [\App\Http\Controllers\ShopController::class,'index'])->name('shop.orders.index');
+    Route::get('/orders/{order:number}', [\App\Http\Controllers\ShopController::class,'show'])->name('shop.orders.show');
+    Route::get('/orders/{order:number}/payment-qr', [\App\Http\Controllers\ShopController::class,'paymentQr'])->name('shop.orders.payment-qr');
+    Route::post('/orders/{order:number}/slips', [\App\Http\Controllers\ShopController::class,'slip'])->middleware('throttle:10,1')->name('shop.slips.store');
+    Route::post('/orders/{order:number}/cancel', [\App\Http\Controllers\ShopController::class,'cancel'])->name('shop.orders.cancel');
+    Route::get('/payment-slips/{slip}', [\App\Http\Controllers\ShopController::class,'image'])->name('shop.slips.show');
+    Route::get('/account', [\App\Http\Controllers\AccountController::class, 'show'])->name('account');
+    Route::patch('/account', [\App\Http\Controllers\AccountController::class, 'update'])->name('account.update');
+    Route::put('/account/password', [\App\Http\Controllers\AccountController::class, 'password'])->name('account.password');
+});
+Route::prefix('admin')->name('admin.')->middleware(['auth','auth.session','staff'])->group(function () {
+    Route::get('/shop', [\App\Http\Controllers\ShopController::class,'catalog'])->name('shop.catalog');
+Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
+    Route::get('/pipeline', [\App\Http\Controllers\Admin\LeadController::class,'pipeline'])->name('pipeline');
+    Route::get('/leads/export', [\App\Http\Controllers\Admin\LeadController::class,'export'])->name('leads.export');
+    Route::get('/leads/archived', [\App\Http\Controllers\Admin\LeadController::class,'archived'])->middleware('staff:admin')->name('leads.archived');
+    Route::post('/leads/{lead}/restore', [\App\Http\Controllers\Admin\LeadController::class,'restore'])->middleware('staff:admin')->withTrashed()->name('leads.restore');
+    Route::resource('leads', \App\Http\Controllers\Admin\LeadController::class)->except('destroy');
+    Route::patch('/leads/{lead}/stage', [\App\Http\Controllers\Admin\LeadController::class,'stage'])->name('leads.stage');
+    Route::post('/leads/{lead}/activities', [\App\Http\Controllers\Admin\LeadController::class,'activity'])->name('leads.activity');
+    Route::post('/leads/{lead}/follow-ups', [\App\Http\Controllers\Admin\FollowUpController::class,'store'])->name('follow-ups.store');
+    Route::get('/follow-ups', [\App\Http\Controllers\Admin\FollowUpController::class,'index'])->name('follow-ups.index');
+    Route::patch('/follow-ups/{task}', [\App\Http\Controllers\Admin\FollowUpController::class,'update'])->name('follow-ups.update');
+    Route::middleware('staff:admin')->group(function () {
+        Route::get('/ai', [\App\Http\Controllers\Admin\AiController::class,'index'])->name('ai.index');
+        Route::patch('/ai', [\App\Http\Controllers\Admin\AiController::class,'update'])->name('ai.update');
+        Route::post('/ai/rebuild', [\App\Http\Controllers\Admin\AiController::class,'rebuild'])->middleware('throttle:3,1')->name('ai.rebuild');
+        Route::post('/ai/documents', [\App\Http\Controllers\Admin\AiController::class,'upload'])->middleware('throttle:5,1')->name('ai.upload');
+        Route::delete('/ai/documents/{file}', [\App\Http\Controllers\Admin\AiController::class,'destroy'])->name('ai.documents.destroy');
+        Route::get('/payment-channels/{payment_channel}/preview',[\App\Http\Controllers\Admin\PaymentChannelController::class,'preview'])->name('payment-channels.preview');
+        Route::get('/payment-channels/{payment_channel}/qr',[\App\Http\Controllers\Admin\PaymentChannelController::class,'image'])->name('payment-channels.qr');
+        Route::resource('payment-channels',\App\Http\Controllers\Admin\PaymentChannelController::class)->except(['show','destroy']);
+        Route::patch('/products/{product}/discount',[\App\Http\Controllers\Admin\ProductController::class,'discount'])->name('products.discount');
+        Route::resource('products', \App\Http\Controllers\Admin\ProductController::class)->except(['show','destroy']);
+        Route::resource('promotions', \App\Http\Controllers\Admin\PromotionController::class)->except(['show','destroy']);
+        Route::get('/shop/settings', [\App\Http\Controllers\Admin\ShopAdminController::class,'settings'])->name('shop.settings');
+        Route::patch('/shop/settings', [\App\Http\Controllers\Admin\ShopAdminController::class,'updateSettings'])->name('shop.settings.update');
+        Route::get('/orders', [\App\Http\Controllers\Admin\ShopAdminController::class,'index'])->name('orders.index');
+        Route::get('/orders/{order:number}', [\App\Http\Controllers\Admin\ShopAdminController::class,'show'])->name('orders.show');
+        Route::post('/orders/{order:number}/approve', [\App\Http\Controllers\Admin\ShopAdminController::class,'approve'])->middleware('throttle:20,1')->name('orders.approve');
+        Route::post('/orders/{order:number}/reject', [\App\Http\Controllers\Admin\ShopAdminController::class,'reject'])->name('orders.reject');
+        Route::post('/orders/{order:number}/email', [\App\Http\Controllers\Admin\ShopAdminController::class,'resend'])->middleware('throttle:3,1')->name('orders.email');
+        Route::get('/analytics', [\App\Http\Controllers\Admin\AnalyticsController::class,'index'])->name('analytics.index');
+        Route::get('/analytics/export', [\App\Http\Controllers\Admin\AnalyticsController::class,'export'])->name('analytics.export');
+        Route::patch('/analytics/settings', [\App\Http\Controllers\Admin\AnalyticsController::class,'settings'])->name('analytics.settings');
+        Route::resource('users', \App\Http\Controllers\Admin\UserController::class)->only(['index','create','store','show','update']);
+        Route::get('/tokens', [\App\Http\Controllers\Admin\TokenController::class,'index'])->name('tokens.index');
+        Route::post('/tokens', [\App\Http\Controllers\Admin\TokenController::class,'store'])->middleware('throttle:30,1')->name('tokens.store');
+        Route::delete('/tokens/{token}', [\App\Http\Controllers\Admin\TokenController::class,'revoke'])->name('tokens.revoke');
+        Route::post('/leads/import', [\App\Http\Controllers\Admin\LeadController::class,'import'])->name('leads.import');
+        Route::delete('/leads/{lead}', [\App\Http\Controllers\Admin\LeadController::class,'archive'])->name('leads.archive');
+        Route::get('/audit', \App\Http\Controllers\Admin\AuditController::class)->name('audit');
+    });
+});

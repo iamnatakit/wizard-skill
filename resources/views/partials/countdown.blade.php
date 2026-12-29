@@ -1,0 +1,4 @@
+<section id="launch-countdown" class="section !py-8"><div class="container-page"><a class="countdown-card countdown-cart-link glass-card p-6 sm:p-8" href="{{ route('shop.cart',['product'=>\App\Models\Product::primary()->id]) }}" aria-label="ดูตะกร้าสินค้า Wizard Skill">
+    <div><span class="eyebrow">โปรเปิดตัวสำหรับผู้เข้าชมรอบนี้</span><h3 class="mt-3 text-xl font-semibold text-white">เหลือเวลาใช้สิทธิ์ราคา <span class="text-gold-400">{{ $shopPrice }} บาท</span></h3><p class="mt-3 text-sm text-white/55">ตรวจสอบสินค้าและราคาสุทธิในตะกร้าก่อนชำระเงิน</p><span class="countdown-cart-cta">ดูตะกร้าสินค้า →</span></div>
+    <div class="countdown-clock" aria-label="เวลาที่เหลือของราคาเปิดตัว"><div><strong data-countdown="hours">05</strong><span>ชั่วโมง</span></div><b>:</b><div><strong data-countdown="minutes">00</strong><span>นาที</span></div><b>:</b><div><strong data-countdown="seconds">00</strong><span>วินาที</span></div></div>
+</a></div></section>

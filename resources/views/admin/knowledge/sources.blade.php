@@ -1,0 +1,1 @@
+<ul>@foreach($citations as $citation)<li><a href="{{ route('admin.knowledge.citation',$citation['chunk_id']) }}">[C{{ $citation['chunk_id'] }}] {{ $citation['source'] }} · Chunk {{ $citation['ordinal'] }}</a> ({{ $citation['score'] }})<p>{{ $citation['excerpt'] }}</p></li>@endforeach</ul>

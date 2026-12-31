@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, 'feature/**']
   pull_request:
-    branches: [main, feature/enterprise-ci-db, feature/enterprise-ai-studio]
+    branches: [main, feature/enterprise-ci-db, feature/enterprise-ai-studio, feature/enterprise-agent-workflow]
   workflow_dispatch:
 permissions:
   contents: read
@@ -89,6 +89,10 @@ jobs:
       - run: |
           cp .env.example .env
           php artisan key:generate --force
+      - name: Verify PDF text extraction capability
+        run: |
+          test -x /usr/bin/pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          /usr/bin/pdftotext -v
       - name: PHP syntax check
         run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Run full integration suite on selected database

@@ -1,0 +1,20 @@
+# Phase 6 — SaaS & Multi-Tenant Platform (Internal Sandbox)
+
+Stacked on PR #5 head 241296061669207d182fbff2c387afa5cdb1a70d. ไม่ Merge / Deploy / Content Release / live payment. SAAS_SANDBOX_ENABLED=false by default; production hard-blocked. Laravel 12 / PHP 8.3 / MySQL 8 & SQLite; no new dependencies/services.
+
+## 12 modules
+1. Super Admin: platform metadata and aggregate simulated revenue/subscription counts, provision and suspend/resume organizations, create immutable packages and toggle availability. Existing global active admin only; no universal tenant content access.
+2. Tenant & Organization: unique slug, explicit initial active owner, owner rename, platform suspension blocks usage. Owner transfer/deletion and domain mapping out of scope.
+3. Organization Workspace: tenant-native skill/agent/workflow demo metadata & encrypted instructions CRUD/archive, synthetic mock execution. No importing or exposing the Phase 2–5 personal resources, actual workflow graph execution, real LLM, RAG or public Marketplace; those remain separate until a reviewed migration.
+4. Multi-Tenant Isolation: server scopes every tenant query by tenant_id, explicit membership, role and suspension checks; no admin override. Composite foreign keys for run→asset, run→subscription, invoice→subscription; no tenant ID accepted from body. Row lock per tenant before authorization and mutations handles quota, membership and billing serialization. Viewer sees asset metadata only, not instructions/audit/team/invoices. Authorized editors/managers/owners can decrypt prompts from their own tenant only.
+5. Team: owner adds/updates/removes existing active users by ID, no email invitation or registration integration, seat cap; owner non-removable. Global roles never modified. Revocation checked each request.
+6. RBAC: owner (team, billing, settings, workspace, analytics, audit), manager (workspace incl archive, read team/analytics/audit), editor (create/edit/run), viewer (metadata read). Platform admin distinct. Scope active users only.
+7. Sandbox Subscription Packages: Starter 99 THB/30 days, 3 seats, 5 assets, 10 mock runs; Team 499 THB/30 days, 15 seats, 30 assets, 100 runs. Custom immutable plan records, no changes during active term or auto renew; activation duplicate is idempotent. Deactivating plan affects new subscriptions only.
+8. Feature Entitlement: per-plan skill/agent/workflow flags, seat/asset cap, active term required for provisioning and mutation/run. Owner can revoke and manager can archive after expiry.
+9. Organization Usage & AI Cost Quota: per term run count, mock estimated tokens and estimated microUSD budget enforced atomically, 2 microUSD/input token and 4/output token synthetic rates; actual cost zero. No raw run prompt/output stored.
+10. Billing & Invoice Sandbox: one simulated invoice per subscription term, immutable price, unique sandbox invoice number; no external payment, money, real tax invoices, automatic collection, payout or cancellation/refund.
+11. Organization Analytics: owner/manager current term counters and scoped execution history; Super Admin aggregate metadata only.
+12. Tenant Audit Log: tenant scoped metadata actor/action/subject/time, plus platform actions in existing global AuditLog (no prompts); no audit export/tamper-proof retention guarantee.
+
+## Readiness
+8 additive tables. PHP shared hosting compatible, no queue/Redis/daemon necessary for synchronous mock; no production flags or hosting changes. Validate APP_KEY backup, database migration in staging, PHP limits, data retention, real concurrency/load, visual UAT before production. CI matrix retains previous suites and adds isolation, billing, entitlement, RBAC, expiration, quotas, database integrity, no external API tests. Legacy owner-level modules remain unmodified; full tenant-wide migration, real billing/AI/knowledge/workflow/marketplace integration, invitation flows and live operational readiness remain future work. Seeded package pricing/token rates are sandbox assumptions, not approved commercial terms. 

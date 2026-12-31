@@ -11,3 +11,9 @@ Baseline `f2dd1d8f25b45764117e81a2b13c64e5f8bbb6f1`, branch `feature/enterprise-
 
 ## Test and release status
 Local node catalog and syntax checks, negative content release gate and static structural checks should be run before pushing. PHP/Composer unavailable in local environment; dependencies unavailable offline. GitHub CI must be checked against exact feature head before creating PR. CI successful does not imply production-ready: private content rights/manifest and payload missing; staging not inspected. No main merge, production deploy or real provider calls.
+
+## CI round 1 and remediation
+Run 52942434053: frontend PASS; SQLite PASS; MySQL 50 passed, 17 failed; Composer scan 91 advisories / 16 packages, npm scan 3 vulnerabilities (1 critical, 2 high). No PR created.
+- Identified a likely cross-database cause: singleton Eloquent models guard id, so firstOrCreate(id=1) can allocate a different id after MySQL AUTO_INCREMENT advances. Apply narrowly scoped unguarded creation for fixed server-side id=1 in AiSetting, AnalyticsSetting, ShopSetting; regression test advances sequence and verifies stable id=1.
+- npm audit fix (no force, lockfile only) updates axios 1.20.0 -> 1.23.0, follow-redirects 1.16.1 -> 1.16.3, Vite 6.4.4 -> 6.4.6. Local clean install, build, both QR tests and npm audit pass (0 vulnerabilities). Remote CI still required.
+- Temporary artifact-only Composer resolution job on this feature branch attempts compatible security updates for reported packages with PHP 8.2; no commits by runner, no scripts/plugins or dependency installation by that job. Review candidate and retest before PR; do not weaken audit gates.

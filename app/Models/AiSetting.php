@@ -16,6 +16,6 @@ class AiSetting extends Model
 
     public static function current(): self
     {
-        return static::firstOrCreate(['id'=>1])->refresh();
+        return static::unguarded(fn () => static::firstOrCreate(['id'=>1]))->refresh();
     }
 }

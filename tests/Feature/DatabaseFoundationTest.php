@@ -31,4 +31,20 @@ class DatabaseFoundationTest extends TestCase
         $this->assertDatabaseHas('products', ['sku' => 'WIZARD-COMPLETE', 'is_default' => true]);
         $this->assertDatabaseHas('payment_channels', ['type' => 'promptpay', 'active' => false]);
     }
+
+    public function test_singletons_keep_explicit_id_after_auto_increment_advances(): void
+    {
+        foreach ([
+            'ai_settings' => \App\Models\AiSetting::class,
+            'analytics_settings' => \App\Models\AnalyticsSetting::class,
+            'shop_settings' => \App\Models\ShopSetting::class,
+        ] as $table => $model) {
+            DB::table($table)->delete();
+            DB::table($table)->insert(['id' => 99]);
+            DB::table($table)->where('id', 99)->delete();
+            $this->assertSame(1, $model::current()->id);
+            $this->assertSame(1, $model::current()->id);
+            $this->assertDatabaseCount($table, 1);
+        }
+    }
 }

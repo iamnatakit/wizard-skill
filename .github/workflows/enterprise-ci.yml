@@ -115,3 +115,27 @@ jobs:
       - name: Audit locked JS dependencies (high/critical gate)
         if: always()
         run: npm audit --audit-level=high
+
+  dependency-refresh-candidate:
+    name: PHP dependency refresh candidate (artifact only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/enterprise-ci-db'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, dom, xml, curl, fileinfo, gd, pdo_sqlite, pdo_mysql, zip
+          coverage: none
+          tools: composer:v2
+      - name: Resolve compatible patched PHP dependencies (no install, scripts or plugins)
+        run: composer update egulias/email-validator guzzlehttp/guzzle guzzlehttp/psr7 laravel/framework laravel/pint league/commonmark nesbot/carbon nette/utils symfony/error-handler symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing symfony/yaml vlucas/phpdotenv --with-all-dependencies --no-install --no-scripts --no-plugins --no-interaction --prefer-dist
+      - name: Check candidate lock
+        run: composer audit --locked --no-interaction
+      - uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock-candidate
+          path: composer.lock
+          if-no-files-found: error
+          retention-days: 3

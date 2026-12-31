@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, 'feature/**']
   pull_request:
-    branches: [main, feature/enterprise-ci-db, feature/enterprise-ai-studio, feature/enterprise-agent-workflow]
+    branches: [main, feature/enterprise-ci-db, feature/enterprise-ai-studio, feature/enterprise-agent-workflow, feature/enterprise-knowledge-rag]
   workflow_dispatch:
 permissions:
   contents: read

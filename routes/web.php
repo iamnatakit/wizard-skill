@@ -45,6 +45,17 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth','auth.session','staff'])->group(function () {
     Route::get('/shop', [\App\Http\Controllers\ShopController::class,'catalog'])->name('shop.catalog');
 Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
+    Route::prefix('marketplace')->name('marketplace.')->controller(\App\Http\Controllers\Admin\MarketplaceController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/listings','store')->middleware('throttle:15,1,market-create')->name('store');
+        Route::post('/listings/{id}/versions','revise')->whereNumber('id')->middleware('throttle:15,1,market-revise')->name('revise');
+        Route::delete('/listings/{id}','withdraw')->whereNumber('id')->name('withdraw');
+        Route::post('/versions/{id}/moderation','moderate')->whereNumber('id')->middleware('staff:admin')->name('moderate');
+        Route::post('/versions/{id}/purchase','purchase')->whereNumber('id')->middleware('throttle:20,1,market-buy')->name('purchase');
+        Route::post('/membership','join')->middleware('throttle:10,1,market-join')->name('join');
+        Route::post('/orders/{id}/run','run')->whereNumber('id')->middleware('throttle:20,1,market-run')->name('run');
+        Route::put('/orders/{id}/review','review')->whereNumber('id')->middleware('throttle:15,1,market-review')->name('review');
+    });
     Route::prefix('knowledge')->name('knowledge.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\KnowledgeController::class,'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Admin\KnowledgeController::class,'store'])->middleware('throttle:20,1,knowledge-base')->name('store');

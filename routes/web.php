@@ -45,6 +45,20 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth','auth.session','staff'])->group(function () {
     Route::get('/shop', [\App\Http\Controllers\ShopController::class,'catalog'])->name('shop.catalog');
 Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
+    Route::prefix('workflows')->name('workflows.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\WorkflowController::class,'index'])->name('index');
+        Route::post('/agents', [\App\Http\Controllers\Admin\WorkflowController::class,'storeAgent'])->middleware('throttle:30,1')->name('agents.store');
+        Route::get('/agents/{id}', [\App\Http\Controllers\Admin\WorkflowController::class,'editAgent'])->whereNumber('id')->name('agents.edit');
+        Route::put('/agents/{id}', [\App\Http\Controllers\Admin\WorkflowController::class,'updateAgent'])->whereNumber('id')->middleware('throttle:30,1')->name('agents.update');
+        Route::delete('/agents/{id}', [\App\Http\Controllers\Admin\WorkflowController::class,'archiveAgent'])->whereNumber('id')->name('agents.archive');
+        Route::get('/create', [\App\Http\Controllers\Admin\WorkflowController::class,'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\Admin\WorkflowController::class,'store'])->middleware('throttle:30,1')->name('store');
+        Route::get('/{id}', [\App\Http\Controllers\Admin\WorkflowController::class,'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [\App\Http\Controllers\Admin\WorkflowController::class,'update'])->whereNumber('id')->middleware('throttle:30,1')->name('update');
+        Route::delete('/{id}', [\App\Http\Controllers\Admin\WorkflowController::class,'archive'])->whereNumber('id')->name('archive');
+        Route::post('/{id}/run', [\App\Http\Controllers\Admin\WorkflowController::class,'run'])->whereNumber('id')->middleware('throttle:10,1')->name('run');
+        Route::get('/runs/{id}', [\App\Http\Controllers\Admin\WorkflowController::class,'history'])->whereNumber('id')->name('history');
+    });
     Route::prefix('studio')->name('studio.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\StudioController::class,'index'])->name('index');
         Route::post('/skills', [\App\Http\Controllers\Admin\StudioController::class,'store'])->middleware('throttle:30,1')->name('store');

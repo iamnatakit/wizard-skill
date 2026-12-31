@@ -66,3 +66,5 @@ for (const discountType of document.querySelectorAll('select[name="discount_type
     discountType.addEventListener('change', syncDiscountInput);
     syncDiscountInput();
 }
+
+import "./workflow-editor.js";

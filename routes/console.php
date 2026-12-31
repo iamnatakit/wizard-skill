@@ -25,3 +25,8 @@ Artisan::command('shop:send-emails', function () {
     $this->info("Sent {$sent} order emails.");
 })->purpose('Retry pending order Token emails');
 \Illuminate\Support\Facades\Schedule::command('shop:send-emails')->everyMinute()->withoutOverlapping();
+
+Artisan::command('workflow:tick', function () {
+    $claimed=app(\App\Services\Workflow\Engine::class)->tick();
+    $this->info("Claimed workflow slots: {$claimed} (mock only)");
+})->purpose('Process due private mock workflows, when explicitly enabled');

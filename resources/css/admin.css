@@ -14,3 +14,19 @@
 .payment-channel-fields{border:0;margin:0;padding:0;min-width:0}.payment-channel-fields[hidden]{display:none}.payment-preview{max-width:600px;margin:0 auto}.payment-preview .qr-panel{margin-top:20px}
 .product-discount-form{display:grid;gap:7px;min-width:180px;max-width:230px}.product-discount-form label{font-size:10px;gap:3px}.product-discount-form input,.product-discount-form select{padding:7px 9px;min-height:34px;font-size:12px}
 .contact-honeypot{display:none}
+
+/* Private AI Studio responsive workspace */
+.studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.studio-card{margin-bottom:1rem;padding:1.25rem;min-width:0}
+.studio-form{display:grid;gap:.85rem;margin-top:.75rem}
+.studio-form label{display:block;font-weight:600}
+.studio-form input:not([type=checkbox]),.studio-form textarea,.studio-form select{display:block;width:100%;max-width:100%;margin-top:.35rem;box-sizing:border-box}
+.studio-form .studio-check{display:flex;align-items:flex-start;gap:.5rem;font-weight:400}
+.studio-form .studio-check input{width:auto;flex:none}
+.studio-table{overflow-x:auto}
+.studio-table table{width:100%;min-width:500px}
+.studio-output{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border:1px solid #7775;border-radius:.5rem}
+.studio-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.75rem}
+.studio-metrics div{display:grid;gap:.35rem;padding:.8rem;border:1px solid #7775;border-radius:.5rem}
+.studio-metrics strong{font-size:1.35rem}
+@media(max-width:850px){.studio-grid{grid-template-columns:1fr}}

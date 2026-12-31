@@ -45,6 +45,15 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth','auth.session','staff'])->group(function () {
     Route::get('/shop', [\App\Http\Controllers\ShopController::class,'catalog'])->name('shop.catalog');
 Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
+    Route::prefix('studio')->name('studio.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\StudioController::class,'index'])->name('index');
+        Route::post('/skills', [\App\Http\Controllers\Admin\StudioController::class,'store'])->middleware('throttle:30,1')->name('store');
+        Route::post('/run', [\App\Http\Controllers\Admin\StudioController::class,'run'])->middleware('throttle:10,1')->name('run');
+        Route::get('/skills/{id}', [\App\Http\Controllers\Admin\StudioController::class,'show'])->whereNumber('id')->name('show');
+        Route::put('/skills/{id}', [\App\Http\Controllers\Admin\StudioController::class,'update'])->whereNumber('id')->middleware('throttle:30,1')->name('update');
+        Route::post('/skills/{id}/restore/{version}', [\App\Http\Controllers\Admin\StudioController::class,'restore'])->whereNumber(['id','version'])->middleware('throttle:30,1')->name('restore');
+        Route::delete('/skills/{id}', [\App\Http\Controllers\Admin\StudioController::class,'destroy'])->whereNumber('id')->name('destroy');
+    });
     Route::get('/pipeline', [\App\Http\Controllers\Admin\LeadController::class,'pipeline'])->name('pipeline');
     Route::get('/leads/export', [\App\Http\Controllers\Admin\LeadController::class,'export'])->name('leads.export');
     Route::get('/leads/archived', [\App\Http\Controllers\Admin\LeadController::class,'archived'])->middleware('staff:admin')->name('leads.archived');

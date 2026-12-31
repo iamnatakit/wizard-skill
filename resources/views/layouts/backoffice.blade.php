@@ -7,7 +7,7 @@
         <a class="brand wizard-brand" href="{{ route('admin.dashboard') }}" aria-label="WIZARD SKILL CRM"><img src="{{ asset('images/logo/wizard-skill.png') }}" alt="WIZARD SKILL" width="2172" height="724"><small>ADMINISTRATOR WORKSPACE</small></a>
         <div class="nav-caption">ภาพรวมและการขาย</div>
         <nav aria-label="เมนูหลังบ้าน">
-            @foreach(['admin.dashboard'=>['◈','Dashboard'],'admin.leads.index'=>['◉','Lead management'],'admin.pipeline'=>['▦','Sales pipeline'],'admin.follow-ups.index'=>['◷','งานติดตาม'],'admin.studio.index'=>['✦','AI Skill Studio'],'admin.workflows.index'=>['▦','Agents & Workflows'],'admin.knowledge.index'=>['▤','Knowledge Base']] as $route=>[$icon,$label])
+            @foreach(['admin.dashboard'=>['◈','Dashboard'],'admin.leads.index'=>['◉','Lead management'],'admin.pipeline'=>['▦','Sales pipeline'],'admin.follow-ups.index'=>['◷','งานติดตาม'],'admin.studio.index'=>['✦','AI Skill Studio'],'admin.workflows.index'=>['▦','Agents & Workflows'],'admin.knowledge.index'=>['▤','Knowledge Base'],'admin.marketplace.index'=>['▧','AI Marketplace']] as $route=>[$icon,$label])
                 <a class="nav-item {{ request()->routeIs($route, str_replace('.index','.*',$route)) ? 'selected' : '' }}" href="{{ route($route) }}"><span>{{ $icon }}</span>{{ $label }}</a>
             @endforeach
             @if(auth()->user()->isAdmin())

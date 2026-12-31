@@ -35,6 +35,7 @@ class SaasTenancyTest extends TestCase
         $this->enable();
         $this->actingAs($regular)->get('/saas/platform')->assertForbidden();
         $this->get('/saas')->assertOk()->assertSee('My Organizations');
+        $this->get('/account')->assertOk()->assertSee('Organizations');
         $this->actingAs($this->user('user','pending'))->get('/saas')->assertForbidden();
         $this->actingAs($admin)->get('/saas/platform')->assertOk()->assertSee('Super Admin');
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);

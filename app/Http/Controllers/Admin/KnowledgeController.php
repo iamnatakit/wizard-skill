@@ -111,7 +111,8 @@ class KnowledgeController extends Controller
     }
     public function search(Request $r,Rag $rag)
     {
-        $data=$r->validate(['question'=>'required|string|max:1000','base_id'=>'required_without:agent_id|prohibited_with:agent_id|nullable|integer|min:1','agent_id'=>'required_without:base_id|prohibited_with:base_id|nullable|integer|min:1']);
+        $data=$r->validate(['question'=>'required|string|max:1000','base_id'=>'required_without:agent_id|nullable|integer|min:1','agent_id'=>'required_without:base_id|nullable|integer|min:1']);
+        abort_if(!empty($data['base_id'])&&!empty($data['agent_id']),422,'Select exactly one knowledge base or agent.');
         if(!empty($data['agent_id'])){
             $agent=$this->agent($r,(int)$data['agent_id']);$owner=$agent->owner_id;$ids=$rag->baseIdsForAgent($agent->id,$owner);
             $result=$rag->query($owner,$ids,$data['question'],$r->user()->id,$agent->id,null,'agent');

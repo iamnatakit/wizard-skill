@@ -72,11 +72,20 @@ class KnowledgeRagTest extends TestCase
 
     public function test_invalid_documents_duplicate_rejection_and_unsafe_xml(): void
     {
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         $base=$this->base($this->person());
         $this->upload($base,'safe.md','# Clean text');
         $bad=[['other.txt','# Clean text'],['raw.pdf','not pdf'],['script.php','<?php echo 1;'],['bad.docx','not zip'],['binary.txt',"a\0b"],['oversized.txt',str_repeat('a',18001)],['unsafe.docx',$this->docx('<!DOCTYPE document [<!ENTITY leak SYSTEM "file:///etc/passwd">]><document>&leak;</document>')]];
         foreach($bad as [$name,$content])$this->postJson('/admin/knowledge/'.$base.'/documents',['document'=>UploadedFile::fake()->createWithContent($name,$content)])->assertUnprocessable();
         $this->assertDatabaseCount('studio_documents',1);
+    }
+
+    public function test_upload_rate_limit_is_separate_from_search(): void
+    {
+        $base=$this->base($this->person());
+        for($i=0;$i<5;$i++)$this->postJson('/admin/knowledge/'.$base.'/documents',['document'=>UploadedFile::fake()->createWithContent('bad.php','no')])->assertUnprocessable();
+        $this->postJson('/admin/knowledge/'.$base.'/documents',['document'=>UploadedFile::fake()->createWithContent('too-many.txt','no')])->assertStatus(429);
+        $this->postJson('/admin/knowledge/search',['base_id'=>$base,'question'=>'no'])->assertOk()->assertJsonCount(0,'citations');
     }
 
     public function test_role_owner_document_exclusion_archive_and_citation_denial(): void
@@ -112,6 +121,7 @@ class KnowledgeRagTest extends TestCase
         $this->actingAs($this->person('admin'))->putJson('/admin/knowledge/agents/'.$agent.'/assignment',['base_ids'=>[$foreign]])->assertStatus(422);
         $this->actingAs($owner)->putJson('/admin/knowledge/agents/'.$agent.'/assignment',['base_ids'=>[$base]])->assertNoContent();
         $this->get('/admin/knowledge/agents/'.$agent.'/assignment')->assertOk();
+        $this->postJson('/admin/knowledge/search',['base_id'=>$base,'agent_id'=>$agent,'question'=>'mortgage'])->assertUnprocessable();
         $this->postJson('/admin/knowledge/search',['agent_id'=>$agent,'question'=>'mortgage'])->assertOk()->assertJsonPath('citations.0.source','evidence.txt');
         $graph=json_encode(['nodes'=>[['id'=>'a','type'=>'agent','ref'=>$agent,'x'=>40,'y'=>40]],'edges'=>[]]);
         $flow=$this->postJson('/admin/workflows',['name'=>'RAG flow','graph'=>$graph])->assertCreated()->json('id');

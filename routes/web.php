@@ -47,17 +47,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth','auth.session','staff
 Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
     Route::prefix('knowledge')->name('knowledge.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\KnowledgeController::class,'index'])->name('index');
-        Route::post('/', [\App\Http\Controllers\Admin\KnowledgeController::class,'store'])->middleware('throttle:20,1')->name('store');
+        Route::post('/', [\App\Http\Controllers\Admin\KnowledgeController::class,'store'])->middleware('throttle:20,1,knowledge-base')->name('store');
         Route::get('/{id}', [\App\Http\Controllers\Admin\KnowledgeController::class,'show'])->whereNumber('id')->name('show');
         Route::put('/{id}', [\App\Http\Controllers\Admin\KnowledgeController::class,'update'])->whereNumber('id')->name('update');
         Route::delete('/{id}', [\App\Http\Controllers\Admin\KnowledgeController::class,'archive'])->whereNumber('id')->name('archive');
-        Route::post('/{id}/documents', [\App\Http\Controllers\Admin\KnowledgeController::class,'upload'])->whereNumber('id')->middleware('throttle:5,1')->name('upload');
+        Route::post('/{id}/documents', [\App\Http\Controllers\Admin\KnowledgeController::class,'upload'])->whereNumber('id')->middleware('throttle:5,1,knowledge-upload')->name('upload');
         Route::patch('/{id}/documents/{document}', [\App\Http\Controllers\Admin\KnowledgeController::class,'visibility'])->whereNumber(['id','document'])->name('visibility');
         Route::delete('/{id}/documents/{document}', [\App\Http\Controllers\Admin\KnowledgeController::class,'archiveDocument'])->whereNumber(['id','document'])->name('document.archive');
         Route::get('/agents/{id}/assignment', [\App\Http\Controllers\Admin\KnowledgeController::class,'assignment'])->whereNumber('id')->name('assignment');
         Route::put('/agents/{id}/assignment', [\App\Http\Controllers\Admin\KnowledgeController::class,'assign'])->whereNumber('id')->name('assign');
-        Route::post('/search', [\App\Http\Controllers\Admin\KnowledgeController::class,'search'])->middleware('throttle:10,1')->name('search');
-        Route::get('/citations/{id}', [\App\Http\Controllers\Admin\KnowledgeController::class,'citation'])->whereNumber('id')->middleware('throttle:30,1')->name('citation');
+        Route::post('/search', [\App\Http\Controllers\Admin\KnowledgeController::class,'search'])->middleware('throttle:10,1,knowledge-search')->name('search');
+        Route::get('/citations/{id}', [\App\Http\Controllers\Admin\KnowledgeController::class,'citation'])->whereNumber('id')->middleware('throttle:30,1,knowledge-citation')->name('citation');
     });
     Route::prefix('workflows')->name('workflows.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\WorkflowController::class,'index'])->name('index');

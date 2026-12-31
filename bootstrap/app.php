@@ -17,6 +17,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route(auth()->user()?->isStaff() ? 'admin.dashboard' : 'account'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->dontFlash(['smtp_password', 'promptpay_id', 'account_number', 'openai_key', 'easyslip_key', 'verification_account', 'input', 'instructions', 'schedule_input', 'graph']);
+        $exceptions->dontFlash(['smtp_password', 'promptpay_id', 'account_number', 'openai_key', 'easyslip_key', 'verification_account', 'input', 'instructions', 'schedule_input', 'graph', 'question']);
         //
     })->create();

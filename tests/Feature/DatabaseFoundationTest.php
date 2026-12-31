@@ -23,6 +23,7 @@ class DatabaseFoundationTest extends TestCase
             'ai_settings', 'knowledge_chunks', 'ai_daily_usages',
             'studio_skills', 'studio_versions', 'studio_runs', 'studio_daily_usage',
             'studio_agents', 'studio_workflows', 'studio_workflow_runs', 'studio_workflow_steps',
+            'studio_knowledge_bases', 'studio_documents', 'studio_chunks', 'studio_agent_knowledge', 'studio_knowledge_queries',
         ] as $table) {
             $this->assertTrue(Schema::hasTable($table), "Missing table: $table");
         }

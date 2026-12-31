@@ -53,11 +53,11 @@ class Graph
         $graph=$this->normalize($graph);
         $resolved=[];
         foreach($graph['nodes'] as $node) {
-            $skillId=null; $instructions=''; $provider='auto';
+            $skillId=null; $instructions=''; $provider='auto'; $agentId=null;
             if($node['type']==='agent') {
                 $agent=StudioAgent::where('owner_id',$owner)->where('archived',false)->find($node['ref']);
                 if(!$agent) $this->fail('Agent unavailable for workflow owner.');
-                $skillId=$agent->studio_skill_id; $instructions=$agent->instructions; $provider=$agent->provider;
+                $agentId=$agent->id; $skillId=$agent->studio_skill_id; $instructions=$agent->instructions; $provider=$agent->provider;
                 if(!in_array($provider,['auto','openai','gemini','claude','ollama'],true)) $this->fail('Invalid provider.');
             } else $skillId=$node['ref'];
             $version=null;
@@ -66,7 +66,7 @@ class Graph
                 if(!$skill||!($version=$skill->latestVersion()->first())) $this->fail('Skill unavailable for workflow owner.');
                 $instructions=mb_substr($instructions."\n".$version->instructions,0,6000);
             }
-            $resolved[$node['id']]=['instructions'=>$instructions,'provider'=>$provider,'version'=>$version?->id];
+            $resolved[$node['id']]=['instructions'=>$instructions,'provider'=>$provider,'version'=>$version?->id,'agent_id'=>$agentId];
         }
         return $resolved;
     }

@@ -35,9 +35,14 @@ class MarketplaceTest extends TestCase
         $this->enabled();$this->actingAs($this->user('user'))->get('/admin/marketplace')->assertForbidden();
         $this->actingAs($this->user('sales','suspended'))->get('/admin/marketplace')->assertForbidden();
         $this->actingAs($staff)->get('/admin/marketplace')->assertOk()->assertSee('Creator Studio');
+        // Simulate production while bypassing CSRF middleware only for this test;
+        // the production gate must reject a valid authenticated mutation.
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
         $this->app->instance('env','production');
-        $this->postJson('/admin/marketplace/membership',[])->assertForbidden();
-        $this->app->instance('env','testing');
+        try {
+            $this->get('/admin/marketplace')->assertOk()->assertSee('Internal Sandbox is disabled');
+            $this->postJson('/admin/marketplace/membership',[])->assertForbidden();
+        } finally {$this->app->instance('env','testing');}
     }
     public function test_ownership_independent_approval_and_immutable_versions(): void
     {

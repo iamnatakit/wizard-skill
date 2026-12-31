@@ -25,6 +25,7 @@ class DatabaseFoundationTest extends TestCase
             'studio_agents', 'studio_workflows', 'studio_workflow_runs', 'studio_workflow_steps',
             'studio_knowledge_bases', 'studio_documents', 'studio_chunks', 'studio_agent_knowledge', 'studio_knowledge_queries',
             'marketplace_listings','marketplace_versions','marketplace_orders','marketplace_memberships','marketplace_runs','marketplace_reviews',
+            'saas_tenants','saas_members','saas_plans','saas_assets','saas_subscriptions','saas_invoices','saas_runs','saas_audits',
         ] as $table) {
             $this->assertTrue(Schema::hasTable($table), "Missing table: $table");
         }

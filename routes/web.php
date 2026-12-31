@@ -42,6 +42,25 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::patch('/account', [\App\Http\Controllers\AccountController::class, 'update'])->name('account.update');
     Route::put('/account/password', [\App\Http\Controllers\AccountController::class, 'password'])->name('account.password');
 });
+Route::prefix('saas')->name('saas.')->middleware(['auth','auth.session'])->controller(\App\Http\Controllers\SaasController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/platform','platform')->name('platform');
+    Route::post('/platform/tenants','createTenant')->middleware('throttle:15,1,saas-tenant-create')->name('tenants.store');
+    Route::patch('/platform/tenants/{id}','suspend')->whereNumber('id')->name('tenants.suspend');
+    Route::post('/platform/plans','createPlan')->middleware('throttle:15,1,saas-plan-create')->name('plans.store');
+    Route::patch('/platform/plans/{id}','planStatus')->whereNumber('id')->name('plans.status');
+    Route::get('/tenants/{id}','workspace')->whereNumber('id')->name('workspace');
+    Route::patch('/tenants/{id}','rename')->whereNumber('id')->name('tenants.rename');
+    Route::post('/tenants/{id}/subscribe','subscribe')->whereNumber('id')->middleware('throttle:15,1,saas-subscribe')->name('subscribe');
+    Route::post('/tenants/{id}/members','putMember')->whereNumber('id')->middleware('throttle:30,1,saas-team')->name('members.save');
+    Route::delete('/tenants/{id}/members/{user}','removeMember')->whereNumber(['id','user'])->name('members.remove');
+    Route::post('/tenants/{id}/assets','createAsset')->whereNumber('id')->middleware('throttle:30,1,saas-asset')->name('assets.store');
+    Route::get('/tenants/{id}/assets/{asset}','editAsset')->whereNumber(['id','asset'])->name('assets.edit');
+    Route::put('/tenants/{id}/assets/{asset}','updateAsset')->whereNumber(['id','asset'])->name('assets.update');
+    Route::delete('/tenants/{id}/assets/{asset}','archiveAsset')->whereNumber(['id','asset'])->name('assets.archive');
+    Route::post('/tenants/{id}/assets/{asset}/run','run')->whereNumber(['id','asset'])->middleware('throttle:30,1,saas-run')->name('assets.run');
+    Route::get('/tenants/{id}/invoices/{invoice}','invoice')->whereNumber(['id','invoice'])->name('invoices.show');
+});
 Route::prefix('admin')->name('admin.')->middleware(['auth','auth.session','staff'])->group(function () {
     Route::get('/shop', [\App\Http\Controllers\ShopController::class,'catalog'])->name('shop.catalog');
 Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
